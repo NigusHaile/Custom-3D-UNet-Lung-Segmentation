@@ -1,0 +1,39 @@
+{
+  "checkpoint": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/experiments/E4_cr3d_unet/best.pt",
+  "checkpoint_sha256": "decb20c9002f283d4097dc2ebd9743bfddb32502ef5151f125f04f965a1b6535",
+  "checkpoint_epoch": 28,
+  "threshold": 0.5,
+  "postprocess": "none",
+  "overlap": 0.5,
+  "patch_size": [
+    64,
+    160,
+    160
+  ],
+  "preprocessing": {
+    "window": [
+      -1000,
+      300
+    ],
+    "target_spacing": [
+      2.5,
+      1.5,
+      1.5
+    ],
+    "body_crop": true,
+    "body_threshold_hu": -500,
+    "crop_margin_mm": 15,
+    "divisor": [
+      16,
+      16,
+      16
+    ],
+    "min_shape": [
+      64,
+      160,
+      160
+    ]
+  },
+  "selected_on": "validation patients only: LCTSC-Train-S1-001,LCTSC-Train-S1-007,LCTSC-Train-S1-008,LCTSC-Train-S2-003,LCTSC-Train-S2-006,LCTSC-Train-S2-012,LCTSC-Train-S3-009,LCTSC-Train-S3-011,LCTSC-Train-S3-012",
+  "min_gain_rule": 0.002
+}

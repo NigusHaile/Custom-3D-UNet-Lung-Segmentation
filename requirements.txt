@@ -1,0 +1,10 @@
+torch>=2.1
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+scikit-image>=0.21
+pytest>=7.0
+streamlit>=1.30
+# only for scripts/build_npz_from_dicom.py: SimpleITK, pydicom, rt-utils

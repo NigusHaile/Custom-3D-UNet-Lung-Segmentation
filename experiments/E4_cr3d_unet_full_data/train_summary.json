@@ -1,0 +1,5 @@
+{
+  "best_val_mean_dice@0.5": 0.973681910098778,
+  "best_epoch": 28,
+  "parameters": 5762995
+}

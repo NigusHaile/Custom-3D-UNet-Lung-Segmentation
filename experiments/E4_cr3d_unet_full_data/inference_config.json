@@ -1,0 +1,39 @@
+{
+  "checkpoint": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/experiments/E4_cr3d_unet_full_data/best.pt",
+  "checkpoint_sha256": "f22609deb8308e2e87b8ab74467e2637bce761856196838f372383a1d53856e8",
+  "checkpoint_epoch": 28,
+  "threshold": 0.5,
+  "postprocess": "none",
+  "overlap": 0.5,
+  "patch_size": [
+    64,
+    160,
+    160
+  ],
+  "preprocessing": {
+    "window": [
+      -1000,
+      300
+    ],
+    "target_spacing": [
+      2.5,
+      1.5,
+      1.5
+    ],
+    "body_crop": true,
+    "body_threshold_hu": -500,
+    "crop_margin_mm": 15,
+    "divisor": [
+      16,
+      16,
+      16
+    ],
+    "min_shape": [
+      64,
+      160,
+      160
+    ]
+  },
+  "selected_on": "validation patients only: LCTSC-Test-S1-101,LCTSC-Test-S1-102,LCTSC-Test-S1-103,LCTSC-Test-S1-104,LCTSC-Test-S1-201,LCTSC-Test-S1-202,LCTSC-Test-S1-203,LCTSC-Test-S1-204,LCTSC-Test-S2-101,LCTSC-Test-S2-102,LCTSC-Test-S2-103,LCTSC-Test-S2-104,LCTSC-Test-S2-201,LCTSC-Test-S2-202,LCTSC-Test-S2-203,LCTSC-Test-S2-204,LCTSC-Test-S3-101,LCTSC-Test-S3-102,LCTSC-Test-S3-103,LCTSC-Test-S3-104,LCTSC-Test-S3-201,LCTSC-Test-S3-202,LCTSC-Test-S3-203,LCTSC-Test-S3-204",
+  "min_gain_rule": 0.002
+}

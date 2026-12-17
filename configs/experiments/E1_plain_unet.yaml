@@ -1,0 +1,3 @@
+base: ../config.yaml
+name: E1_plain_unet
+model: {block: plain, down: maxpool, se: false, attention: false, deep_supervision: false, dropout: 0.0}

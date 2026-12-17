@@ -1,0 +1,41 @@
+{
+  "n_found": 60,
+  "n_admitted": 36,
+  "excluded_ids": [
+    "LCTSC-Test-S1-101",
+    "LCTSC-Test-S1-102",
+    "LCTSC-Test-S1-103",
+    "LCTSC-Test-S1-104",
+    "LCTSC-Test-S1-201",
+    "LCTSC-Test-S1-202",
+    "LCTSC-Test-S1-203",
+    "LCTSC-Test-S1-204",
+    "LCTSC-Test-S2-101",
+    "LCTSC-Test-S2-102",
+    "LCTSC-Test-S2-103",
+    "LCTSC-Test-S2-104",
+    "LCTSC-Test-S2-201",
+    "LCTSC-Test-S2-202",
+    "LCTSC-Test-S2-203",
+    "LCTSC-Test-S2-204",
+    "LCTSC-Test-S3-101",
+    "LCTSC-Test-S3-102",
+    "LCTSC-Test-S3-103",
+    "LCTSC-Test-S3-104",
+    "LCTSC-Test-S3-201",
+    "LCTSC-Test-S3-202",
+    "LCTSC-Test-S3-203",
+    "LCTSC-Test-S3-204"
+  ],
+  "n_alignment_ok": 36,
+  "spacing_unique": [
+    "1.250,0.977,0.977",
+    "2.000,0.977,0.977",
+    "2.000,1.172,1.172",
+    "2.000,1.367,1.367",
+    "2.500,0.977,0.977",
+    "3.000,0.977,0.977",
+    "3.000,1.172,1.172",
+    "3.000,1.365,1.365"
+  ]
+}

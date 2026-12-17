@@ -1,0 +1,5 @@
+{
+  "n_patients": 10,
+  "threshold": 0.5,
+  "postprocess": "none"
+}

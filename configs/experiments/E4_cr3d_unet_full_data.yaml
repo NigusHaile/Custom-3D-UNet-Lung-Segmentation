@@ -1,0 +1,7 @@
+# E4 (CR3D-UNet) on the full labelled dataset: trained on all 36 LCTSC-Train patients (Train-S1/S2/S3)
+# and validated on the 24 LCTSC-Test patients (Test-S1/S2/S3). The hidden test (LUNG1-*) contains
+# none of them. Its validation patients differ from E1-E4, so it is not part of their paired comparison.
+base: ../config.yaml
+name: E4_cr3d_unet_full_data
+data: {allowed_id_regex: "^LCTSC-(Train|Test)-S[123]-\\d{3}$"}
+split: {val_id_regex: "^LCTSC-Test-", split_file: dataset/split_train36_val24.json}

@@ -1,0 +1,120 @@
+{
+  "name": "E1_plain_unet",
+  "seed": 42,
+  "paths": {
+    "experiments_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/experiments",
+    "results_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/results"
+  },
+  "data": {
+    "train_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/lctsc_npz",
+    "metadata_csv": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/metadata/metadata.csv",
+    "allowed_id_regex": "^LCTSC-Train-S[123]-\\d{3}$",
+    "cache_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/cache"
+  },
+  "split": {
+    "seed": 42,
+    "val_per_site": 3,
+    "split_file": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/split_holdout_seed42.json"
+  },
+  "preprocessing": {
+    "window": [
+      -1000,
+      300
+    ],
+    "target_spacing": [
+      2.5,
+      1.5,
+      1.5
+    ],
+    "body_crop": true,
+    "body_threshold_hu": -500,
+    "crop_margin_mm": 15,
+    "divisor": [
+      16,
+      16,
+      16
+    ],
+    "min_shape": [
+      64,
+      160,
+      160
+    ]
+  },
+  "model": {
+    "in_channels": 1,
+    "channels": [
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "block": "plain",
+    "down": "maxpool",
+    "se": false,
+    "attention": false,
+    "deep_supervision": false,
+    "dropout": 0.0
+  },
+  "loss": {
+    "kind": "dice_bce",
+    "alpha": 1.0,
+    "beta": 1.0,
+    "eps": 1.0
+  },
+  "augmentation": {
+    "enabled": true,
+    "p_affine": 0.8,
+    "rot_axial_deg": 10,
+    "rot_other_deg": 5,
+    "scale": [
+      0.9,
+      1.1
+    ],
+    "translate_mm": 10,
+    "p_noise": 0.3,
+    "noise_hu": [
+      0,
+      25
+    ],
+    "context": 1.25
+  },
+  "train": {
+    "device": "auto",
+    "epochs": 30,
+    "iters_per_epoch": 250,
+    "batch_size": 4,
+    "patch_size": [
+      64,
+      160,
+      160
+    ],
+    "fg_prob": 0.5,
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "lr_factor": 0.5,
+    "lr_patience": 5,
+    "val_every": 2,
+    "val_overlap": 0.5,
+    "early_stop_patience": 12,
+    "grad_clip": 12.0,
+    "amp": true,
+    "num_workers": 4,
+    "deterministic": false
+  },
+  "inference": {
+    "overlap": 0.5,
+    "threshold_grid": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "postprocess_grid": [
+      "none",
+      "lcc",
+      "lcc_fill"
+    ]
+  }
+}

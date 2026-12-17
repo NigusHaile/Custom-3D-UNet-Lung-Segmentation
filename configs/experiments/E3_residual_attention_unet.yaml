@@ -1,0 +1,3 @@
+base: ../config.yaml
+name: E3_residual_attention_unet
+model: {block: residual, down: strided, se: false, attention: true, deep_supervision: false, dropout: 0.0}

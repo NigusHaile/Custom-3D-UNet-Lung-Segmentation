@@ -1,0 +1,3 @@
+base: ../config.yaml
+name: E4_cr3d_unet
+model: {block: residual, down: strided, se: true, attention: false, deep_supervision: true, dropout: 0.1}

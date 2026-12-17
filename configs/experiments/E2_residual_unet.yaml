@@ -1,0 +1,3 @@
+base: ../config.yaml
+name: E2_residual_unet
+model: {block: residual, down: strided, se: false, attention: false, deep_supervision: false, dropout: 0.0}

@@ -1,0 +1,47 @@
+set,case_id,posterior_at,posterior_score,superior_at,superior_score,left_at_indicative,left_score
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-001,high Y,0.265,high Z,0.373,high X,0.018
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-002,high Y,0.336,high Z,0.411,high X,0.021
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-003,high Y,0.231,high Z,0.272,high X,0.007
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-004,high Y,0.268,high Z,0.269,low X,-0.01
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-005,high Y,0.269,high Z,0.346,high X,0.029
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-006,high Y,0.303,high Z,0.4,high X,0.032
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-007,high Y,0.267,high Z,0.367,high X,0.035
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-008,high Y,0.206,high Z,0.348,high X,0.087
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-009,high Y,0.305,high Z,0.152,high X,0.016
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-010,high Y,0.246,high Z,0.339,high X,0.039
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-011,high Y,0.255,high Z,0.395,low X,-0.019
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S1-012,high Y,0.249,high Z,0.326,high X,0.025
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-001,high Y,0.3,high Z,0.334,low X,-0.005
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-002,high Y,0.169,high Z,0.358,high X,0.073
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-003,high Y,0.255,high Z,0.378,high X,0.022
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-004,high Y,0.191,high Z,0.355,high X,0.005
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-005,high Y,0.199,high Z,0.377,high X,0.037
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-006,high Y,0.182,high Z,0.397,low X,-0.009
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-007,high Y,0.25,high Z,0.411,high X,0.033
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-008,high Y,0.263,high Z,0.36,high X,0.063
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-009,high Y,0.296,high Z,0.3,high X,0.038
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-010,high Y,0.227,high Z,0.387,high X,0.019
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-011,high Y,0.261,high Z,0.324,high X,0.024
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S2-012,high Y,0.205,high Z,0.394,high X,0.014
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-001,high Y,0.312,high Z,0.34,high X,0.041
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-002,high Y,0.209,high Z,0.391,high X,0.118
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-003,high Y,0.213,high Z,0.376,high X,0.082
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-004,high Y,0.18,high Z,0.294,high X,0.009
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-005,high Y,0.241,high Z,0.386,high X,0.053
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-006,high Y,0.235,high Z,0.328,low X,-0.008
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-007,high Y,0.207,high Z,0.396,high X,0.01
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-008,high Y,0.132,high Z,0.328,high X,0.039
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-009,high Y,0.164,high Z,0.414,high X,0.006
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-010,high Y,0.184,high Z,0.332,high X,0.091
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-011,high Y,0.112,high Z,0.4,high X,0.037
+"train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-012,high Y,0.252,high Z,0.339,high X,0.193
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-001,low Y,-0.214,high Z,0.402,high X,0.059
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-002,low Y,-0.315,high Z,0.355,low X,-0.033
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-003,low Y,-0.122,high Z,0.278,high X,0.013
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-004,low Y,-0.229,high Z,0.383,high X,0.013
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-005,low Y,-0.052,high Z,0.347,high X,0.035
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-006,low Y,-0.175,high Z,0.272,high X,0.047
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-007,low Y,-0.212,high Z,0.349,high X,0.036
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-008,low Y,-0.156,high Z,0.34,high X,0.023
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-009,low Y,-0.212,high Z,0.377,low X,-0.011
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-010,low Y,-0.161,high Z,0.382,high X,0.015

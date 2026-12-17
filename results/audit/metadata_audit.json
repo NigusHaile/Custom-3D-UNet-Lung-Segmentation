@@ -1,0 +1,93 @@
+{
+  "rows": 120,
+  "patients": 60,
+  "modalities_per_patient": {
+    "CT+RTSTRUCT": 60
+  },
+  "duplicated_series_uids": 0,
+  "studies_per_patient_max": 1,
+  "by_role_site": {
+    "S1": {
+      "Test": 8,
+      "Train": 12
+    },
+    "S2": {
+      "Test": 8,
+      "Train": 12
+    },
+    "S3": {
+      "Test": 8,
+      "Train": 12
+    }
+  },
+  "train_ids": [
+    "LCTSC-Train-S1-001",
+    "LCTSC-Train-S1-002",
+    "LCTSC-Train-S1-003",
+    "LCTSC-Train-S1-004",
+    "LCTSC-Train-S1-005",
+    "LCTSC-Train-S1-006",
+    "LCTSC-Train-S1-007",
+    "LCTSC-Train-S1-008",
+    "LCTSC-Train-S1-009",
+    "LCTSC-Train-S1-010",
+    "LCTSC-Train-S1-011",
+    "LCTSC-Train-S1-012",
+    "LCTSC-Train-S2-001",
+    "LCTSC-Train-S2-002",
+    "LCTSC-Train-S2-003",
+    "LCTSC-Train-S2-004",
+    "LCTSC-Train-S2-005",
+    "LCTSC-Train-S2-006",
+    "LCTSC-Train-S2-007",
+    "LCTSC-Train-S2-008",
+    "LCTSC-Train-S2-009",
+    "LCTSC-Train-S2-010",
+    "LCTSC-Train-S2-011",
+    "LCTSC-Train-S2-012",
+    "LCTSC-Train-S3-001",
+    "LCTSC-Train-S3-002",
+    "LCTSC-Train-S3-003",
+    "LCTSC-Train-S3-004",
+    "LCTSC-Train-S3-005",
+    "LCTSC-Train-S3-006",
+    "LCTSC-Train-S3-007",
+    "LCTSC-Train-S3-008",
+    "LCTSC-Train-S3-009",
+    "LCTSC-Train-S3-010",
+    "LCTSC-Train-S3-011",
+    "LCTSC-Train-S3-012"
+  ],
+  "test_ids": [
+    "LCTSC-Test-S1-101",
+    "LCTSC-Test-S1-102",
+    "LCTSC-Test-S1-103",
+    "LCTSC-Test-S1-104",
+    "LCTSC-Test-S1-201",
+    "LCTSC-Test-S1-202",
+    "LCTSC-Test-S1-203",
+    "LCTSC-Test-S1-204",
+    "LCTSC-Test-S2-101",
+    "LCTSC-Test-S2-102",
+    "LCTSC-Test-S2-103",
+    "LCTSC-Test-S2-104",
+    "LCTSC-Test-S2-201",
+    "LCTSC-Test-S2-202",
+    "LCTSC-Test-S2-203",
+    "LCTSC-Test-S2-204",
+    "LCTSC-Test-S3-101",
+    "LCTSC-Test-S3-102",
+    "LCTSC-Test-S3-103",
+    "LCTSC-Test-S3-104",
+    "LCTSC-Test-S3-201",
+    "LCTSC-Test-S3-202",
+    "LCTSC-Test-S3-203",
+    "LCTSC-Test-S3-204"
+  ],
+  "ct_manufacturers": {
+    "unknown": 21,
+    "GE MEDICAL SYSTEMS": 20,
+    "SIEMENS": 17,
+    "Varian Medical Systems": 2
+  }
+}
