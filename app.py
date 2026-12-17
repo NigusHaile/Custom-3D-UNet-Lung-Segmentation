@@ -2,8 +2,10 @@
 
     streamlit run app.py        (from the project root, so .streamlit/config.toml raises the upload limit)
 
+The model runs on the GPU; the CPU is only used if PyTorch cannot use the GPU, and the sidebar says why.
+
 Inputs: a hidden-test case from dataset/hidden_test_dataset, an LCTSC .npz, or an upload of
-ct.npy + pixdim.npy (several hundred MB is fine) or one .npz. The downloaded mask has the same
+one ct.npy (plus its pixdim.npy) or one .npz, up to 1 GB per file. The downloaded mask has the same
 shape, axis order and direction as the uploaded ct.npy.
 """
 import hashlib
@@ -15,7 +17,6 @@ import time
 from pathlib import Path
 
 import matplotlib
-from numpy.f2py import main
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -44,6 +45,22 @@ LAYOUTS = {"Hidden-test release: (X, Y, Z), Y reversed": ("XYZ", "Y"),
            "Custom": None}
 
 st.set_page_config(page_title="Lung segmentation demo", layout="wide")
+
+
+@st.cache_resource
+def pick_device():
+    """("cuda", GPU name), or ("cpu", reason) if PyTorch cannot run on the GPU."""
+    if torch.version.cuda is None:
+        return "cpu", f"the PyTorch in {sys.executable} is a CPU-only build"
+    try:
+        torch.zeros(1, device="cuda")
+        return "cuda", torch.cuda.get_device_name(0)
+    except Exception as e:
+        return "cpu", str(e).splitlines()[0]
+
+
+def file_size(n_bytes):
+    return f"{n_bytes / 1e6:.1f} MB" if n_bytes >= 1e6 else f"{n_bytes / 1e3:.1f} KB"
 
 
 def validated_runs():
@@ -116,22 +133,6 @@ def case_from_npz_upload(upload):
     return case
 
 
-def split_npy_uploads(uploads):
-    """Sort uploaded .npy files into the CT (3-D) and the spacing (3 numbers, e.g. pixdim.npy)."""
-    ct, pixdim, ct_name = None, None, None
-    for up in uploads:
-        arr = np.load(io.BytesIO(up.getvalue()))
-        if arr.ndim == 3:
-            if ct is not None:
-                raise ValueError("more than one 3-D array uploaded; upload one ct.npy at a time")
-            ct, ct_name = arr, up.name
-        elif arr.size == 3:
-            pixdim = arr
-        else:
-            raise ValueError(f"{up.name}: shape {arr.shape} is neither a CT (3-D) nor a spacing (3 values)")
-    return ct, ct_name, pixdim
-
-
 def segment(case, run_dir, device):
     model, frozen, _, _ = load_run(run_dir, device)
     model_ct, _, geo = preprocess(case, PreprocessingConfig.from_config(frozen["preprocessing"]))
@@ -151,13 +152,13 @@ def show_slice(ax, img, ref, pred, aspect, flip):
         err[(pred == 0) & (ref > 0)] = (0, 0.4, 1, 0.5)
         ax.imshow(err, aspect=aspect, origin=origin, interpolation="nearest")
         if ref.any():
-            ax.contour(ref, levels=[0.5], colors="lime", linewidths=0.8, origin=origin)
+            ax.contour(ref, levels=[0.5], colors="lime", linewidths=0.8)  # index coordinates, same as imshow
     elif pred.any():
         overlay = np.zeros(img.shape + (4,))
         overlay[pred > 0] = (1, 0.8, 0, 0.3)
         ax.imshow(overlay, aspect=aspect, origin=origin, interpolation="nearest")
     if pred.any():
-        ax.contour(pred, levels=[0.5], colors="red", linewidths=0.8, origin=origin)
+        ax.contour(pred, levels=[0.5], colors="red", linewidths=0.8)  # index coordinates, same as imshow
     ax.axis("off")
 
 
@@ -183,8 +184,11 @@ if not runs:
     st.stop()
 run_dir = st.sidebar.selectbox("Model (best validation Dice first)", runs,
                                format_func=lambda p: f"{p.name} · Dice {run_dice[p]:.4f}")
-devices = ["cuda", "cpu"] if torch.cuda.is_available() else ["cpu"]
-device = st.sidebar.radio("Device", devices, horizontal=True)
+device, device_info = pick_device()
+if device == "cuda":
+    st.sidebar.caption(f"Running on GPU: {device_info}")
+else:
+    st.sidebar.warning(f"Running on CPU (slow): {device_info}. Fix this and restart the app to use the GPU.")
 model, frozen, split, summary = load_run(str(run_dir), device)
 if summary:
     st.sidebar.caption(f"Validation Dice {summary['mean_dice']:.4f} on {summary['n_patients']} patients · "
@@ -221,21 +225,20 @@ elif source == "Dataset case":
         if chosen is not None:
             case = load_case_file(str(chosen))
 else:
-    uploads = st.sidebar.file_uploader(
-        "CT volume", type=["npz", "npy"], accept_multiple_files=True,
-        help="ct.npy (HU) together with pixdim.npy (sx, sy, sz in mm), or one .npz in the course format "
-             "(image, pixel_dim, optional Lung_L/Lung_R)")
-    npz = [u for u in uploads if u.name.endswith(".npz")]
-    npy = [u for u in uploads if u.name.endswith(".npy")]
+    upload = st.sidebar.file_uploader(
+        "CT volume (.npy or .npz)", type=["npy", "npz"],
+        help="ct.npy (3-D array in HU), or one .npz in the course format (image, pixel_dim, optional Lung_L/Lung_R)")
     try:
-        if npz and npy or len(npz) > 1:
-            raise ValueError("upload either one .npz, or ct.npy + pixdim.npy")
-        if npz:
-            case = case_from_npz_upload(npz[0])
-        elif npy:
-            ct, ct_name, pixdim = split_npy_uploads(npy)
-            if ct is None:
-                raise ValueError("no 3-D CT among the uploaded .npy files; add ct.npy")
+        if upload is not None:
+            st.sidebar.caption(f"File size: {file_size(upload.size)}")
+        if upload is not None and upload.name.lower().endswith(".npz"):
+            case = case_from_npz_upload(upload)
+        elif upload is not None:
+            ct = np.load(io.BytesIO(upload.getvalue()))
+            if ct.ndim != 3:
+                raise ValueError(f"{upload.name} has shape {ct.shape}, expected a 3-D CT")
+            spacing_upload = st.sidebar.file_uploader("Voxel spacing (pixdim.npy)", type=["npy"],
+                                                      help="Three values in mm: sx, sy, sz")
             layout = st.sidebar.selectbox("Layout of ct.npy", list(LAYOUTS))
             if LAYOUTS[layout] is None:
                 axis_order = st.sidebar.text_input("Axis order of the array", "XYZ").upper()
@@ -243,12 +246,14 @@ else:
                     f"{a} reversed vs. LPS training data", value=False, key=f"flip_{a}"))
             else:
                 axis_order, flipped = LAYOUTS[layout]
-            if pixdim is None:
+            if spacing_upload is None:
                 text = st.sidebar.text_input("No pixdim.npy uploaded: spacing sx, sy, sz in mm", "0.977, 0.977, 3.0")
                 pixdim = [float(v) for v in text.split(",")]
             else:
+                pixdim = np.load(io.BytesIO(spacing_upload.getvalue()))
                 st.sidebar.caption(f"spacing from pixdim.npy: {', '.join(f'{v:.3f}' for v in np.ravel(pixdim))} mm")
-            case_id = Path(ct_name).stem if Path(ct_name).stem.lower() != "ct" else "uploaded_ct"
+            stem = Path(upload.name).stem
+            case_id = stem if stem.lower() != "ct" else "uploaded_ct"
             case = make_case(case_id, ct, pixdim, axis_order, flipped)
     except Exception as e:
         st.sidebar.error(f"Cannot read the upload: {e}")
@@ -264,7 +269,8 @@ nz, ny, nx = case.ct.shape
 st.write(f"**{case.case_id}** · {nz} × {ny} × {nx} voxels (Z, Y, X) · spacing "
          f"{' × '.join(f'{s:.2f}' for s in case.spacing)} mm")
 
-key = (str(run_dir), device, case.case_id, hashlib.md5(case.ct[::4, ::8, ::8].tobytes()).hexdigest())
+key = (str(run_dir), device, case.case_id, tuple(case.spacing),
+       hashlib.md5(case.ct[::4, ::8, ::8].tobytes()).hexdigest())
 if st.session_state.get("key") != key:
     st.session_state.pop("result", None)
 if st.button("Segment", type="primary") or "result" in st.session_state:

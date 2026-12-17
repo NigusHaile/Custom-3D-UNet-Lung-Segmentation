@@ -79,6 +79,9 @@ Demo web app (pick a patient or upload a CT, segment it, browse the slices, down
 streamlit run app.py
 ```
 
+Start it from the project root: `.streamlit/config.toml` raises the upload limit to 1 GB per file. The model
+runs on the GPU; if PyTorch cannot use it, the sidebar shows the reason and the app falls back to the CPU.
+
 `bash scripts/run_experiments.sh` runs audit, training, validation and comparison for E1-E4.
 
 ## Method

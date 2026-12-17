@@ -1,0 +1,3 @@
+[server]
+# MB per file; the hidden-test ct.npy files are up to 270 MB (Streamlit's default limit is 200)
+maxUploadSize = 1024
