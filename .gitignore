@@ -238,11 +238,11 @@ __marimo__/
 *.dcm
 /submission/
 
-# Checkpoints: only the submitted model is versioned
+# Checkpoints: only the best one of each experiment is versioned
 *.pt
 *.pth
 *.ckpt
-!/experiments/E1_plain_unet/best.pt
+!/experiments/*/best.pt
 
 # Archives
 *.zip
