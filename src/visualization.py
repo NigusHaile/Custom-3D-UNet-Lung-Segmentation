@@ -44,13 +44,16 @@ def plot_triplanar(ct, spacing, path, title="", reference=None, prediction=None,
     refs = views(reference, center) if reference is not None else [None] * 3
     preds = views(prediction, center) if prediction is not None else [None] * 3
     names = [f"axial z={center[0]}", f"coronal y={center[1]}", f"sagittal x={center[2]}"]
-    for ax, img, ref, pred, name, aspect in zip(axes, views(ct, center), refs, preds, names, aspects(spacing)):
-        ax.imshow(img, cmap="gray", vmin=window[0], vmax=window[1], aspect=aspect, interpolation="nearest")
+    origins = ["upper", "lower", "lower"]  # z = 0 is the most inferior slice: draw the head at the top
+    for ax, img, ref, pred, name, aspect, origin in zip(axes, views(ct, center), refs, preds, names,
+                                                        aspects(spacing), origins):
+        ax.imshow(img, cmap="gray", vmin=window[0], vmax=window[1], aspect=aspect, origin=origin,
+                  interpolation="nearest")
         if ref is not None and pred is not None:
             err = np.zeros(img.shape + (4,))
             err[(pred > 0) & (ref == 0)] = (1, 0, 0, 0.45)
             err[(pred == 0) & (ref > 0)] = (0, 0.4, 1, 0.45)
-            ax.imshow(err, aspect=aspect, interpolation="nearest")
+            ax.imshow(err, aspect=aspect, origin=origin, interpolation="nearest")
         if ref is not None and ref.any():
             ax.contour(ref, levels=[0.5], colors="lime", linewidths=0.9)
         if pred is not None and pred.any():
@@ -69,7 +72,7 @@ def plot_augmentation_examples(examples, spacing, path):
         z, y = image.shape[0] // 2, image.shape[1] // 2
         for row, (img, m, aspect) in enumerate([(image[z], mask[z], ax_aspect), (image[:, y], mask[:, y], cor_aspect)]):
             ax = axes[row, col]
-            ax.imshow(img, cmap="gray", vmin=0, vmax=1, aspect=aspect)
+            ax.imshow(img, cmap="gray", vmin=0, vmax=1, aspect=aspect, origin="lower" if row else "upper")
             if m.any():
                 ax.contour(m, levels=[0.5], colors="lime", linewidths=0.8)
             ax.axis("off")

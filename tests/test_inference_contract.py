@@ -52,6 +52,16 @@ def test_masks_match_ct(release):
         assert sorted(p.name for p in d.iterdir()) == ["ct.npy", "lung_mask.npy", "meta.json"]
 
 
+def test_run_from_another_computer(release):
+    """The recorded checkpoint path does not matter, only the file next to the config and its hash."""
+    test_dir, run = release
+    config = json.loads((run / "inference_config.json").read_text())
+    config["checkpoint"] = "/not/on/this/computer/best.pt"
+    (run / "inference_config.json").write_text(json.dumps(config))
+    run_inference(test_dir, run)
+    assert all((d / "lung_mask.npy").exists() for d in test_dir.iterdir())
+
+
 def test_modified_checkpoint_is_refused(release):
     test_dir, run = release
     with open(run / "best.pt", "ab") as f:

@@ -21,7 +21,7 @@ from metrics import binary_dice  # noqa: E402
 from model import load_checkpoint  # noqa: E402
 from preprocessing import postprocess, scores_to_original  # noqa: E402
 from sliding_window import predict_scores  # noqa: E402
-from utils import get_device, project_path  # noqa: E402
+from utils import get_device, project_path, with_local_paths  # noqa: E402
 
 MIRRORS = {"as trained": None, "left-right (X) mirrored": 2, "front-back (Y) mirrored": 1,
            "head-foot (Z) mirrored": 0}
@@ -36,7 +36,7 @@ def main():
     frozen = json.loads((run / "inference_config.json").read_text())
     device = get_device()
     model, ckpt = load_checkpoint(run / "best.pt", device)
-    cases = load_cached_cases(Path(ckpt["cfg"]["data"]["cache_dir"]), ckpt["split"]["val"])
+    cases = load_cached_cases(Path(with_local_paths(ckpt["cfg"])["data"]["cache_dir"]), ckpt["split"]["val"])
     rows = []
     for case_id, case in cases.items():
         row = {"case_id": case_id}

@@ -2,19 +2,19 @@
   "name": "E2_residual_unet",
   "seed": 42,
   "paths": {
-    "experiments_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/experiments",
-    "results_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/results"
+    "experiments_dir": "experiments",
+    "results_dir": "results"
   },
   "data": {
-    "train_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/lctsc_npz",
-    "metadata_csv": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/metadata/metadata.csv",
+    "train_dir": "dataset/lctsc_npz",
+    "metadata_csv": "dataset/metadata/metadata.csv",
     "allowed_id_regex": "^LCTSC-Train-S[123]-\\d{3}$",
-    "cache_dir": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/cache"
+    "cache_dir": "dataset/cache"
   },
   "split": {
     "seed": 42,
     "val_per_site": 3,
-    "split_file": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/dataset/split_holdout_seed42.json"
+    "split_file": "dataset/split_holdout_seed42.json"
   },
   "preprocessing": {
     "window": [

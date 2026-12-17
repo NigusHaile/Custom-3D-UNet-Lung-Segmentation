@@ -54,6 +54,17 @@ def load_config(path, overrides=None):
     return config
 
 
+def with_local_paths(config):
+    """Replace the data and output paths stored in a checkpoint (absolute, from the computer it was
+    trained on) by those of this copy of the project."""
+    config, local = copy.deepcopy(config), load_config(DEFAULT_CONFIG)
+    for section, keys in PATH_KEYS.items():
+        for key in keys:
+            if key in local.get(section, {}):
+                config.setdefault(section, {})[key] = local[section][key]
+    return config
+
+
 def setup_logging(log_file=None):
     handlers = [logging.StreamHandler(sys.stdout)]
     if log_file:

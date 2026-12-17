@@ -50,6 +50,7 @@ def sliding_window_logits(model, volume, patch_shape, overlap=0.5, device="cpu",
     return (logit_sum / weight_sum).cpu().numpy()
 
 
-def predict_scores(model, volume, patch_shape, overlap=0.5, device="cpu", amp=False):
+def predict_scores(model, volume, patch_shape, overlap=0.5, device="cpu", amp=False, batch_size=2):
     """Foreground probabilities on the model grid."""
-    return expit(sliding_window_logits(model, volume, patch_shape, overlap, device, amp)).astype(np.float32)
+    logits = sliding_window_logits(model, volume, patch_shape, overlap, device, amp, batch_size)
+    return expit(logits).astype(np.float32)

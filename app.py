@@ -5,9 +5,11 @@
 The model runs on the GPU; the CPU is only used if PyTorch cannot use the GPU, and the sidebar says why.
 
 Inputs: a hidden-test case from dataset/hidden_test_dataset, an LCTSC .npz, or an upload of
-one ct.npy (plus its pixdim.npy) or one .npz, up to 1 GB per file. The downloaded mask has the same
+one ct.npy (plus its pixdim.npy) or one .npz, up to 400 MB per file. The downloaded mask has the same
 shape, axis order and direction as the uploaded ct.npy.
 """
+import ctypes
+import gc
 import hashlib
 import io
 import json
@@ -57,6 +59,16 @@ def pick_device():
         return "cuda", torch.cuda.get_device_name(0)
     except Exception as e:
         return "cpu", str(e).splitlines()[0]
+
+
+@st.cache_resource
+def return_freed_memory():
+    """Make glibc give blocks over 1 MB back to the system as soon as they are freed. Without this the
+    CPU run on a large CT exceeds the 2.7 GB of a free Streamlit Cloud server. Linux only, harmless elsewhere."""
+    try:
+        ctypes.CDLL("libc.so.6").mallopt(-3, 1 << 20)  # -3 = M_MMAP_THRESHOLD
+    except (OSError, AttributeError):
+        pass
 
 
 def file_size(n_bytes):
@@ -122,6 +134,29 @@ def load_case_file(path):
     return load_npz_case(path, need_mask=has_lungs)
 
 
+def read_npy(upload):
+    """Array in an uploaded .npy file, as a read-only view of its bytes (no second copy in memory)."""
+    data = upload.getvalue()
+    header = io.BytesIO(data)
+    version = np.lib.format.read_magic(header)
+    read_header = np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0
+    shape, fortran_order, dtype = read_header(header)
+    if dtype.hasobject:
+        raise ValueError(f"{upload.name} does not contain numbers")
+    return np.frombuffer(data, dtype, count=int(np.prod(shape)), offset=header.tell()).reshape(
+        shape, order="F" if fortran_order else "C")
+
+
+def cached_upload(key, build):
+    """Parse an upload once, not at every slider move; only the last one is kept."""
+    if st.session_state.get("upload_key") != key:
+        for old in ("upload_key", "upload_case", "result"):
+            st.session_state.pop(old, None)
+        st.session_state["upload_case"] = build()
+        st.session_state["upload_key"] = key
+    return st.session_state["upload_case"]
+
+
 def case_from_npz_upload(upload):
     with tempfile.NamedTemporaryFile(suffix=".npz") as tmp:
         tmp.write(upload.getvalue())
@@ -137,7 +172,8 @@ def segment(case, run_dir, device):
     model, frozen, _, _ = load_run(run_dir, device)
     model_ct, _, geo = preprocess(case, PreprocessingConfig.from_config(frozen["preprocessing"]))
     scores = predict_scores(model, model_ct, tuple(frozen["patch_size"]), frozen["overlap"], device,
-                            amp=device == "cuda")
+                            amp=device == "cuda",
+                            batch_size=2 if device == "cuda" else 1)  # same speed on CPU, 0.7 GB less memory
     scores = scores_to_original(scores, geo)
     return scores, postprocess(scores >= frozen["threshold"], frozen["postprocess"])
 
@@ -188,7 +224,8 @@ device, device_info = pick_device()
 if device == "cuda":
     st.sidebar.caption(f"Running on GPU: {device_info}")
 else:
-    st.sidebar.warning(f"Running on CPU (slow): {device_info}. Fix this and restart the app to use the GPU.")
+    return_freed_memory()
+    st.sidebar.warning(f"Running on CPU, a scan can take a few minutes. No GPU: {device_info}")
 model, frozen, split, summary = load_run(str(run_dir), device)
 if summary:
     st.sidebar.caption(f"Validation Dice {summary['mean_dice']:.4f} on {summary['n_patients']} patients · "
@@ -196,7 +233,9 @@ if summary:
 
 hidden_cases = sorted(p for p in HIDDEN_DIR.glob("*") if (p / "ct.npy").exists() and (p / "pixdim.npy").exists()) \
     if HIDDEN_DIR.is_dir() else []
-sources = (["Hidden test case"] if hidden_cases else []) + ["Dataset case", "Upload"]
+npz_files = sorted(NPZ_DIR.glob("*.npz"))
+sources = ((["Hidden test case"] if hidden_cases else []) + (["Dataset case"] if npz_files else [])
+           + ["Upload"])  # the data is not in the repository, so a deployed app only has "Upload"
 source = st.sidebar.radio("Input", sources)
 case = None
 if source == "Hidden test case":
@@ -207,23 +246,18 @@ if source == "Hidden test case":
     except Exception as e:
         st.sidebar.error(f"Cannot read {chosen.name}: {e}")
 elif source == "Dataset case":
-    files = sorted(NPZ_DIR.glob("*.npz"))
-    if not files:
-        st.sidebar.warning(f"No .npz files in {NPZ_DIR}")
-    else:
-        val_ids = set(split.get("val", []))
-        train_ids = set(split.get("train", []))
-        only_val = st.sidebar.checkbox("Only validation patients", value=True,
-                                       help="Training patients were seen by the model, so their Dice is optimistic.")
-        if only_val:
-            files = [f for f in files if f.stem in val_ids]
+    val_ids = set(split.get("val", []))
+    train_ids = set(split.get("train", []))
+    only_val = st.sidebar.checkbox("Only validation patients", value=True,
+                                   help="Training patients were seen by the model, so their Dice is optimistic.")
+    files = [f for f in npz_files if f.stem in val_ids] if only_val else npz_files
 
-        def label(p):
-            return p.stem + (" (val)" if p.stem in val_ids else " (train)" if p.stem in train_ids else "")
+    def label(p):
+        return p.stem + (" (val)" if p.stem in val_ids else " (train)" if p.stem in train_ids else "")
 
-        chosen = st.sidebar.selectbox("Patient", files, format_func=label)
-        if chosen is not None:
-            case = load_case_file(str(chosen))
+    chosen = st.sidebar.selectbox("Patient", files, format_func=label)
+    if chosen is not None:
+        case = load_case_file(str(chosen))
 else:
     upload = st.sidebar.file_uploader(
         "CT volume (.npy or .npz)", type=["npy", "npz"],
@@ -232,9 +266,9 @@ else:
         if upload is not None:
             st.sidebar.caption(f"File size: {file_size(upload.size)}")
         if upload is not None and upload.name.lower().endswith(".npz"):
-            case = case_from_npz_upload(upload)
+            case = cached_upload(upload.file_id, lambda: case_from_npz_upload(upload))
         elif upload is not None:
-            ct = np.load(io.BytesIO(upload.getvalue()))
+            ct = read_npy(upload)
             if ct.ndim != 3:
                 raise ValueError(f"{upload.name} has shape {ct.shape}, expected a 3-D CT")
             spacing_upload = st.sidebar.file_uploader("Voxel spacing (pixdim.npy)", type=["npy"],
@@ -250,11 +284,12 @@ else:
                 text = st.sidebar.text_input("No pixdim.npy uploaded: spacing sx, sy, sz in mm", "0.977, 0.977, 3.0")
                 pixdim = [float(v) for v in text.split(",")]
             else:
-                pixdim = np.load(io.BytesIO(spacing_upload.getvalue()))
+                pixdim = read_npy(spacing_upload)
                 st.sidebar.caption(f"spacing from pixdim.npy: {', '.join(f'{v:.3f}' for v in np.ravel(pixdim))} mm")
             stem = Path(upload.name).stem
             case_id = stem if stem.lower() != "ct" else "uploaded_ct"
-            case = make_case(case_id, ct, pixdim, axis_order, flipped)
+            key = (upload.file_id, tuple(np.ravel(pixdim).tolist()), axis_order, flipped)
+            case = cached_upload(key, lambda: make_case(case_id, ct, pixdim, axis_order, flipped))
     except Exception as e:
         st.sidebar.error(f"Cannot read the upload: {e}")
         case = None
@@ -276,6 +311,7 @@ if st.session_state.get("key") != key:
 if st.button("Segment", type="primary") or "result" in st.session_state:
     if "result" not in st.session_state:
         with st.spinner(f"Running the model on {device}..."):
+            gc.collect()
             start = time.time()
             scores, pred = segment(case, str(run_dir), device)
             seconds = time.time() - start

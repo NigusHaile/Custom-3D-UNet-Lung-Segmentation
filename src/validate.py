@@ -22,7 +22,7 @@ from metrics import binary_dice, bootstrap_ci, segmentation_metrics
 from model import load_checkpoint
 from preprocessing import postprocess, scores_to_original, to_slices
 from sliding_window import predict_scores
-from utils import EXPERIMENTS_DIR, get_device, project_path, save_json, setup_logging
+from utils import EXPERIMENTS_DIR, get_device, project_path, save_json, setup_logging, with_local_paths
 from visualization import (mask_center, plot_3d_surface, plot_dice_distribution, plot_reliability_diagram,
                             plot_triplanar)
 
@@ -86,7 +86,7 @@ def validate_run(run_dir, min_gain=0.002, figures=True):
     setup_logging(out_dir / "validate.log")
     device = get_device()
     model, ckpt = load_checkpoint(run_dir / "best.pt", device)
-    config = ckpt["cfg"]
+    config = with_local_paths(ckpt["cfg"])
     inf = config["inference"]
     patch_shape = tuple(config["train"]["patch_size"])
     overlap = inf.get("overlap", 0.5)
@@ -104,7 +104,7 @@ def validate_run(run_dir, min_gain=0.002, figures=True):
     log.info("default (0.5, none): %.4f | best (%.2f, %s): %.4f -> using (%.2f, %s)", default.mean_dice,
              best.threshold, best.postprocess, best.mean_dice, chosen.threshold, chosen.postprocess)
     threshold, mode = float(chosen.threshold), str(chosen.postprocess)
-    save_json({"checkpoint": str((run_dir / "best.pt").resolve()), "checkpoint_sha256": sha256(run_dir / "best.pt"),
+    save_json({"checkpoint": "best.pt", "checkpoint_sha256": sha256(run_dir / "best.pt"),
                "checkpoint_epoch": ckpt["epoch"], "threshold": threshold, "postprocess": mode, "overlap": overlap,
                "patch_size": list(patch_shape), "preprocessing": config["preprocessing"],
                "selected_on": "validation patients only: " + ",".join(val_ids), "min_gain_rule": min_gain},

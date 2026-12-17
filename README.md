@@ -79,8 +79,10 @@ Demo web app (pick a patient or upload a CT, segment it, browse the slices, down
 streamlit run app.py
 ```
 
-Start it from the project root: `.streamlit/config.toml` raises the upload limit to 1 GB per file. The model
-runs on the GPU; if PyTorch cannot use it, the sidebar shows the reason and the app falls back to the CPU.
+Start it from the project root: `.streamlit/config.toml` raises the upload limit to 400 MB per file. The
+model runs on the GPU; if PyTorch cannot use it, the sidebar shows the reason and the app falls back to the CPU
+(same result, but a minute or more per scan). Streamlit Community Cloud has no GPU, so the deployed app always
+runs on the CPU, and only offers "Upload" because the data is not in the repository.
 
 `bash scripts/run_experiments.sh` runs audit, training, validation and comparison for E1-E4.
 
@@ -128,8 +130,8 @@ Dice can be traced to that component. All runs: 30 epochs, same split, seed and 
 | E4_cr3d_unet | residual + SE + deep supervision (CR3D-UNet) | does the full model help? | 0.9720 |
 | E4_cr3d_unet_full_data | E4 trained on all 36 LCTSC-Train patients, validated on the 24 LCTSC-Test patients | E4 with all the data | see notebook section 5 (different validation patients) |
 
-E4_cr3d_unet_full_data chooses its checkpoint and threshold on the 24 LCTSC-Test patients. The hidden
-test (LUNG1-*) contains none of them. Its validation patients differ from E1–E4, so it is reported
+E4_cr3d_unet_full_data chooses its checkpoint and threshold on the 24 LCTSC-Test patients. No hidden-test
+scan (LUNG1-*) is a copy of an LCTSC scan (see "Patient independence" below). Its validation patients differ from E1–E4, so it is reported
 separately and not added to their paired comparison.
 
 ## Hidden test
@@ -177,8 +179,16 @@ as follows (`python scripts/flip_sensitivity.py`, `results/flip_sensitivity.csv`
 
 The two directions that matter are the two that the anatomy determines unambiguously. Whatever the
 directions, the masks are always saved on the delivered index grid of `ct.npy`: every flip applied
-before the model is undone afterwards. The directions are being sent to the instructor for
-confirmation (pending), as the assignment asks when metadata is missing.
+before the model is undone afterwards. The directions are therefore a measured assumption: the release does not
+state them and the instructor has not confirmed them.
+
+### Patient independence
+
+The release has no mapping to its source patients. The patient IDs differ (LUNG1-* vs. LCTSC-*), and comparing the
+axial slices of the 10 hidden CTs with those of all 60 LCTSC CTs (correlation of 32 × 32 block means) found no
+copied scan: the best match per hidden patient has a median slice correlation of 0.82-0.93, where a copy would
+give about 1. This cannot exclude a different scan of the same patient; only the source-case mapping could, and the
+instructor has not confirmed it.
 
 ## Tests
 
@@ -189,7 +199,13 @@ python -m pytest -q
 ## Limitations
 
 - 9 validation patients; checkpoint and threshold are chosen on them, so the estimate is optimistic.
-- The 1.5 mm in-plane grid is coarser than the original ~1 mm; most errors are at the lung bases.
+- The 1.5 mm in-plane grid is coarser than the original ~1 mm.
+- Many false positives are at the lung bases. In the hardest cases (S2-006, S3-011, S2-012) the false-positive voxels
+  have a median of about -350 to -430 HU, between lung (about -750) and soft tissue (about 0). This fits breathing
+  blur and partial volume at the diaphragm, where the position of the border is uncertain.
+- Averaging E1-E4, with or without left-right mirrored inputs, changes the mean validation Dice by at most 0.0006,
+  below the 0.002 needed to change the pipeline, so the submitted model stays E1. A possible improvement is
+  cross-validation over all 36 training patients, which would also give a less uncertain estimate.
 - Few cases with tumours, effusions or collapsed lung in the training set.
 
 ## References

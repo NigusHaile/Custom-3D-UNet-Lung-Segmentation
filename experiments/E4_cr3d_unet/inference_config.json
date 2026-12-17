@@ -1,5 +1,5 @@
 {
-  "checkpoint": "/mnt/1A86F39886F3731D/EDU/milano_bicocca/2nd_year_1st_semester/Physical Sensors and Systems for Biomedical Imaging/Project/CR3D-UNet/experiments/E4_cr3d_unet/best.pt",
+  "checkpoint": "best.pt",
   "checkpoint_sha256": "decb20c9002f283d4097dc2ebd9743bfddb32502ef5151f125f04f965a1b6535",
   "checkpoint_epoch": 28,
   "threshold": 0.5,

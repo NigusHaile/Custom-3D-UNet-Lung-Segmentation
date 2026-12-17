@@ -93,7 +93,7 @@ def main(argv=None):
     setup_logging(report_dir / "inference.log")
 
     frozen = json.loads((run / "inference_config.json").read_text())
-    ckpt_path = Path(frozen["checkpoint"])
+    ckpt_path = run / "best.pt"  # next to inference_config.json; the hash below identifies it
     if sha256(ckpt_path) != frozen["checkpoint_sha256"]:
         raise RuntimeError("checkpoint changed after validation")
     device = get_device()

@@ -6,8 +6,8 @@
   any resampling or patch extraction: 3 validation patients per site (S1, S2, S3), 27 train / 9 val,
   seed 42, stored in `dataset/split_holdout_seed42.json` so that every experiment uses the same patients.
 - E4_cr3d_unet_full_data trains E4 on all 36 `LCTSC-Train-*` patients and validates it on the 24
-  `LCTSC-Test-*` patients (`dataset/split_train36_val24.json`). The hidden test (`LUNG1-*`) contains
-  none of the 60 LCTSC patients.
+  `LCTSC-Test-*` patients (`dataset/split_train36_val24.json`). No hidden-test scan (`LUNG1-*`) is a
+  copy of one of the 60 LCTSC scans; see "Patient independence" in the README for what this does not prove.
 - `data_audit` checks every case before it is cached:
   - A1: mean HU in the lung mask < −500
   - A2: at least 85 % of mask voxels < −300 HU

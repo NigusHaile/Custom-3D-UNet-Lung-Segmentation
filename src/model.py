@@ -157,7 +157,9 @@ class UNet3D(nn.Module):
             skip = skips.pop()
             if isinstance(gate, AttentionGate):
                 skip = gate(skip, x)
-            x = dec(torch.cat([x, skip], dim=1))
+            x = torch.cat([x, skip], dim=1)
+            del skip  # the copies are no longer needed: lower peak memory at full resolution
+            x = dec(x)
             level = len(self.decoders) - 1 - i
             if self.deep_supervision_heads is not None and self.training and level in (1, 2):
                 aux[level] = self.deep_supervision_heads[level - 1](x)
