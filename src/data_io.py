@@ -94,7 +94,7 @@ def load_test_ct(case_dir, axis_order=None, spacing=None):
     if not axes:
         raise ValueError(f"{case_dir.name}: axis order unknown, add it to meta.json or pass --axis-order")
     spacing = spacing or read_spacing(meta, axes)
-    notes = [f"metadata: {meta_path if meta else 'none'}"]
+    notes = [f"metadata: {meta_path.name if meta else 'none'}"]
     return CaseData(case_dir.name, to_canonical(ct.astype(np.float32), axes), spacing, axes, tuple(ct.shape),
                     notes=notes)
 

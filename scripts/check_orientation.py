@@ -2,7 +2,8 @@
 
     python scripts/check_orientation.py
 
-The hidden-test release gives the voxel spacing (pixdim.npy) but not the axis directions. They are
+The hidden-test release gives the voxel spacing (pixdim.npy) but not the axis directions, and the
+headers of its NIfTI copy leave them unset (check_nifti_orientation.py). They are
 measured with landmarks, each first checked on the 36 training patients, whose directions are
 known from DICOM (LPS; in (Z, Y, X): Y grows toward posterior, Z index 0 is inferior, X grows
 toward the patient's left):

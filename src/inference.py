@@ -1,9 +1,9 @@
 """Predict lung masks for the hidden test set.
 
-    python src/inference.py --test-dir <folder> [--run experiments/E4_cr3d_unet] [--axis-order YXZ]
+    python src/inference.py --test-dir <folder> [--run experiments/E4_cr3d_unet_full_data] [--axis-order YXZ]
                              [--spacing SZ SY SX] [--out-dir submission]
 
-Each <patient>/ct.npy gets a lung_mask.npy with the same shape and axis order (uint8, 0/1).
+Without --run the final model (utils.FINAL_RUN) is used. Each <patient>/ct.npy gets a lung_mask.npy with the same shape and axis order (uint8, 0/1).
 Uses the threshold and post-processing frozen by validate.py and refuses to run if the
 checkpoint changed since. Spacing comes from <patient>/meta.json or --spacing, never from
 the array shape. After writing, every mask is reloaded and checked, and ct.npy is checked
@@ -21,7 +21,7 @@ from data_io import load_test_ct, sha256
 from model import load_checkpoint
 from preprocessing import PreprocessingConfig, check_hu, postprocess, preprocess, scores_to_original, to_delivered
 from sliding_window import predict_scores
-from utils import EXPERIMENTS_DIR, PROJECT_ROOT, get_device, project_path, save_json, setup_logging
+from utils import EXPERIMENTS_DIR, FINAL_RUN, PROJECT_ROOT, get_device, project_path, save_json, setup_logging
 from visualization import plot_triplanar
 
 log = logging.getLogger("inference")
@@ -54,25 +54,10 @@ def verify_submission(test_dir, out_dir, ct_hashes, fname="lung_mask.npy"):
     return report
 
 
-def best_validated_run():
-    """Run with the highest validation mean Dice."""
-    runs = []
-    for cfg in EXPERIMENTS_DIR.glob("*/inference_config.json"):
-        summary = cfg.parent / "validation" / "summary.json"
-        if summary.exists():
-            runs.append((json.loads(summary.read_text())["mean_dice"], cfg.parent))
-    if not runs:
-        raise SystemExit(f"no validated run in {EXPERIMENTS_DIR}. Run train.py and validate.py first, "
-                         "or pass --run.")
-    dice, run = max(runs)
-    print(f"using {run.name} (validation Dice {dice:.4f})")
-    return run
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Hidden-test inference")
     parser.add_argument("--test-dir", default=str(DEFAULT_TEST_DIR))
-    parser.add_argument("--run", help="run folder (default: best validated run)")
+    parser.add_argument("--run", help="run folder (default: the final model, utils.FINAL_RUN)")
     parser.add_argument("--out-dir", help="where to write the masks (default: next to ct.npy)")
     parser.add_argument("--axis-order", help="axis order of ct.npy if meta.json lacks it, e.g. YXZ")
     parser.add_argument("--spacing", type=float, nargs=3, metavar=("SZ", "SY", "SX"),
@@ -88,7 +73,7 @@ def main(argv=None):
     if not cases:
         raise SystemExit(f"no <patient>/ct.npy in {test_dir}")
     out_dir = project_path(args.out_dir) if args.out_dir else test_dir
-    run = project_path(args.run) if args.run else best_validated_run()
+    run = project_path(args.run) if args.run else EXPERIMENTS_DIR / FINAL_RUN
     report_dir = run / "hidden_test_inference"
     setup_logging(report_dir / "inference.log")
 

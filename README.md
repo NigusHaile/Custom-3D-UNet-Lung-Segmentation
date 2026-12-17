@@ -15,20 +15,30 @@ experiments E1–E4 build up to it one component at a time; E4_cr3d_unet_full_da
 
 ## Result
 
-Submitted run: `experiments/E1_plain_unet`, chosen on the 9 validation patients (3 per site);
-Dice per patient on the original grid:
+Final model, used for the hidden test: `experiments/E4_cr3d_unet_full_data`, the full CR3D-UNet trained on all 36
+LCTSC-Train patients and validated on the 24 LCTSC-Test patients. Dice per patient on the original grid:
 
 | | |
 |---|---|
-| Mean Dice | 0.9741 ± 0.0145 (bootstrap 95 % CI 0.965–0.982) |
-| Median / min / max | 0.979 / 0.950 / 0.988 |
-| HD95 / ASSD | 3.13 mm / 0.90 mm |
+| Mean Dice | 0.9737 ± 0.0148 (bootstrap 95 % CI 0.968–0.979) |
+| Median / min / max | 0.975 / 0.938 / 0.990 |
+| HD95 / ASSD | 7.42 mm / 1.26 mm (HD95 2.66 mm without S2-204, see Limitations) |
 | Threshold / post-processing | 0.5 / none |
-| Parameters | 5.65 M |
+| Parameters | 5.76 M |
 
-The full CR3D-UNet (E4) reached 0.9720; the differences between E1–E4 are within the
-uncertainty of 9 patients (see `results/experiment_comparison/comparison.csv`), so the added
-components did not measurably help on this data and the simplest model was kept.
+It was chosen because it is trained on all the designated training patients (36 instead of 27) and has the highest mean
+Dice when the models are compared on the same 24 patients, none of which was used to train any of them
+(`python scripts/compare_final.py`, `results/final_model_comparison.csv`):
+
+| Model | Training patients | Dice on the 24 LCTSC-Test patients |
+|---|---|---|
+| E1_plain_unet | 27 | 0.9728 ± 0.0162 |
+| E4_cr3d_unet | 27 | 0.9731 ± 0.0149 |
+| **E4_cr3d_unet_full_data** | 36 | **0.9737 ± 0.0148** |
+
+The differences are within the uncertainty (full data − E1: +0.0009, 95 % CI −0.0006 to +0.0025), and the final model
+chose its checkpoint on these patients, which favours it slightly. In the ablation on 9 patients (E1–E4 below) the added
+components did not measurably help either (`results/experiment_comparison/comparison.csv`).
 
 ## Layout
 
@@ -43,7 +53,8 @@ src/                the code
   inference.py        hidden-test prediction
   data_io.py, preprocessing.py, dataset.py, augmentation.py, model.py,
   losses.py, metrics.py, sliding_window.py, visualization.py, utils.py
-scripts/            DICOM -> npz conversion, augmentation figure, run_experiments.sh
+scripts/            DICOM -> npz conversion, figures and checks (orientation, NIfTI headers,
+                    mirrored inputs, final-model comparison), run_experiments.sh
 tests/              pytest
 notebooks/          run_pipeline.ipynb (same steps as the commands below)
 docs/DESIGN.md      design choices in more detail
@@ -59,18 +70,20 @@ pip install -r requirements.txt
 pip install SimpleITK pydicom rt-utils     # only for the DICOM conversion
 ```
 
-Data: the TCIA download in `dataset/lctsc/` and its `dataset/metadata/metadata.csv`.
+Data: the TCIA download in `dataset/lctsc/` and its `dataset/metadata/metadata.csv`; the hidden test in
+`dataset/hidden_test_dataset/` and, optionally, its NIfTI copy in `dataset/hidden_test_nifti/`.
 
 ## Usage
 
 ```bash
 python scripts/build_npz_from_dicom.py                          # DICOM -> dataset/lctsc_npz/<id>.npz
 python src/data_audit.py --cache                               # audit + dataset/cache/
-python src/train.py --config configs/experiments/E4_cr3d_unet.yaml
-python src/validate.py --run experiments/E4_cr3d_unet
-python src/compare.py                                          # needs >= 2 validated runs
-python src/inference.py --test-dir dataset/hidden_test_prepared   # see "Hidden test" below
-python scripts/check_orientation.py && python scripts/flip_sensitivity.py
+python src/train.py --config configs/experiments/E4_cr3d_unet_full_data.yaml    # final model
+python src/validate.py --run experiments/E4_cr3d_unet_full_data
+python src/compare.py --runs experiments/E1_plain_unet experiments/E4_cr3d_unet  # runs with the same validation patients
+python scripts/compare_final.py                                # final model vs. E1 and E4 on the same 24 patients
+python src/inference.py --test-dir dataset/hidden_test_prepared   # uses the final model; see "Hidden test" below
+python scripts/check_orientation.py && python scripts/check_nifti_orientation.py && python scripts/flip_sensitivity.py
 ```
 
 Demo web app (pick a patient or upload a CT, segment it, browse the slices, download the mask):
@@ -84,7 +97,7 @@ model runs on the GPU; if PyTorch cannot use it, the sidebar shows the reason an
 (same result, but a minute or more per scan). Streamlit Community Cloud has no GPU, so the deployed app always
 runs on the CPU, and only offers "Upload" because the data is not in the repository.
 
-`bash scripts/run_experiments.sh` runs audit, training, validation and comparison for E1-E4.
+`bash scripts/run_experiments.sh` runs audit, training, validation and comparison for E1-E4 and the final model.
 
 ## Method
 
@@ -124,11 +137,11 @@ Dice can be traced to that component. All runs: 30 epochs, same split, seed and 
 
 | Config | Model | Question it answers | Val. Dice (9 patients) |
 |---|---|---|---|
-| E1_plain_unet | plain blocks, max-pool | baseline | **0.9741** (submitted) |
+| E1_plain_unet | plain blocks, max-pool | baseline | 0.9741 |
 | E2_residual_unet | residual blocks, strided convolutions | do residual blocks help? | 0.9727 |
 | E3_residual_attention_unet | E2 + attention gates on the skips | do attention gates help? | 0.9733 |
 | E4_cr3d_unet | residual + SE + deep supervision (CR3D-UNet) | does the full model help? | 0.9720 |
-| E4_cr3d_unet_full_data | E4 trained on all 36 LCTSC-Train patients, validated on the 24 LCTSC-Test patients | E4 with all the data | see notebook section 5 (different validation patients) |
+| E4_cr3d_unet_full_data | E4 trained on all 36 LCTSC-Train patients, validated on the 24 LCTSC-Test patients | **final model** | 0.9737 on 24 other patients |
 
 E4_cr3d_unet_full_data chooses its checkpoint and threshold on the 24 LCTSC-Test patients. No hidden-test
 scan (LUNG1-*) is a copy of an LCTSC scan (see "Patient independence" below). Its validation patients differ from E1–E4, so it is reported
@@ -147,35 +160,41 @@ and checked at the end, and `ct.npy` is verified to be unchanged.
 
 10 patients (`LUNG1-001` … `LUNG1-010`), each with `ct.npy` (float64, HU, shape 512 × 512 × n) and
 `pixdim.npy` = (sx, sy, sz) in mm (0.977 × 0.977 × 3.0). There is no `meta.json`: spacing is given,
-**axis directions are not**. The notebook's last cell (section 4) does the following:
+**axis directions are not**. The notebook's last cell (section 5) does the following:
 
 1. copies each CT, flipped along Y, to `dataset/hidden_test_prepared/<patient>/` with a `meta.json`
    (`axis_order: XYZ`, `pixel_dim` from `pixdim.npy`);
-2. runs `inference.py` there with the run chosen on validation (E1_plain_unet, threshold 0.5, no post-processing);
+2. runs `inference.py` there with the final model (E4_cr3d_unet_full_data, threshold 0.5, no post-processing);
 3. flips each mask back and saves it as `lung_mask.npy` **next to `ct.npy` in the release folder**;
 4. reloads every mask and checks shape = `ct.npy` shape, uint8, values {0, 1}, non-empty, and that
    `ct.npy` / `pixdim.npy` are byte-identical to before (SHA-256).
 
-**How the axis directions were determined.** They were measured from the anatomy, not inferred
-from the array shape, with landmarks that were first checked on the 36 training patients, whose
-directions are known from DICOM (`python scripts/check_orientation.py`, `results/orientation_check.csv`):
+**How the axis directions were determined.** The hidden test is also available as NIfTI
+(`dataset/hidden_test_nifti/<patient>/CT.nii.gz`), but it does not state the directions either: in all 10 files
+`qform_code` and `sform_code` are 0, which means "unknown". The voxels and the spacing are identical to `ct.npy` and
+`pixdim.npy` (`python scripts/check_nifti_orientation.py`, `results/nifti_orientation.csv`). Viewers and libraries then
+fill in a default orientation, which is not information about the patient.
+
+The directions were therefore measured from the anatomy (spine = back, trachea = upper chest), not inferred from the
+array shape. The method was first checked on the 36 training patients, whose true directions are stored in their
+original DICOM files (`python scripts/check_orientation.py`, `results/orientation_check.csv`):
 
 | Axis | Landmark | Training (DICOM known) | Hidden release |
 |---|---|---|---|
 | Y (front-back) | vertebral column behind the lungs | 36/36 correct | 10/10: posterior at **low** Y, i.e. reversed vs. training |
 | Z (head-foot) | trachea (air between the lungs) in the upper chest | 36/36 correct | 10/10: superior at high Z, same as training |
-| X (left-right) | heart left of the midline (indicative only) | 31/36 correct | 8/10: patient left at high X, same as training |
+| X (left-right) | heart left of the midline (indicative only) | 31/36 correct | 7/10: patient left at high X, same as training |
 
-Left-right cannot be fixed reliably from anatomy, but it hardly matters: on the 9 validation patients,
-mirroring the model input along one axis (prediction mirrored back) changes the mean Dice of E1_plain_unet
+Left-right cannot be fixed reliably from anatomy, but it matters little: on the 24 validation patients,
+mirroring the model input along one axis (prediction mirrored back) changes the mean Dice of the final model
 as follows (`python scripts/flip_sensitivity.py`, `results/flip_sensitivity.csv`):
 
 | Input | Mean Dice | Change |
 |---|---|---|
-| as trained | 0.9741 | |
-| left-right mirrored | 0.9734 | −0.0007 |
-| front-back mirrored | 0.9706 | −0.0035 |
-| head-foot mirrored | 0.9568 | −0.0173 |
+| as trained | 0.9737 | |
+| left-right mirrored | 0.9720 | −0.0016 |
+| front-back mirrored | 0.9606 | −0.0131 |
+| head-foot mirrored | 0.9608 | −0.0129 |
 
 The two directions that matter are the two that the anatomy determines unambiguously. Whatever the
 directions, the masks are always saved on the delivered index grid of `ct.npy`: every flip applied
@@ -198,15 +217,17 @@ python -m pytest -q
 
 ## Limitations
 
-- 9 validation patients; checkpoint and threshold are chosen on them, so the estimate is optimistic.
+- The checkpoint and threshold are chosen on the same 24 patients that are reported, so the estimate is slightly optimistic.
 - The 1.5 mm in-plane grid is coarser than the original ~1 mm.
-- Many false positives are at the lung bases. In the hardest cases (S2-006, S3-011, S2-012) the false-positive voxels
-  have a median of about -350 to -430 HU, between lung (about -750) and soft tissue (about 0). This fits breathing
-  blur and partial volume at the diaphragm, where the position of the border is uncertain.
-- Averaging E1-E4, with or without left-right mirrored inputs, changes the mean validation Dice by at most 0.0006,
-  below the 0.002 needed to change the pipeline, so the submitted model stays E1. A possible improvement is
-  cross-validation over all 36 training patients, which would also give a less uncertain estimate.
+- In the worst case (LCTSC-Test-S2-204, Dice 0.938, HD95 117 mm) the model also marks a strip of air outside the body,
+  next to the arm. Removing small components raises the mean Dice by 0.0012, less than the 0.002 fixed in advance for
+  changing the settings, so it is not used. No such region is visible in the 10 hidden-test masks.
+- Errors at the lung bases and hila: in the next hardest cases (S2-203, S3-203) the false-positive voxels have a median
+  of about -430 and -370 HU, between lung (about -670) and soft tissue (about 0). At the lung bases this fits breathing
+  blur and partial volume, where the position of the border is uncertain.
 - Few cases with tumours, effusions or collapsed lung in the training set.
+- Possible improvement: cross-validation over the training patients and averaging the resulting models. Averaging E1-E4
+  on the 9 ablation patients changed the mean Dice by at most 0.0006.
 
 ## References
 

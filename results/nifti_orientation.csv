@@ -1,0 +1,11 @@
+case_id,qform_code,sform_code,directions_known,same_voxels_as_ct_npy,same_spacing_as_pixdim_npy
+LUNG1-001,0,0,False,True,True
+LUNG1-002,0,0,False,True,True
+LUNG1-003,0,0,False,True,True
+LUNG1-004,0,0,False,True,True
+LUNG1-005,0,0,False,True,True
+LUNG1-006,0,0,False,True,True
+LUNG1-007,0,0,False,True,True
+LUNG1-008,0,0,False,True,True
+LUNG1-009,0,0,False,True,True
+LUNG1-010,0,0,False,True,True

@@ -1,6 +1,6 @@
 """How much does a mirrored input axis change validation Dice?
 
-    python scripts/flip_sensitivity.py [--run experiments/E1_plain_unet]
+    python scripts/flip_sensitivity.py [--run experiments/E4_cr3d_unet_full_data]
 
 Each validation patient is predicted as trained and with the model input mirrored along one axis
 (the prediction is mirrored back before scoring). It shows which axis directions must be known
@@ -21,7 +21,7 @@ from metrics import binary_dice  # noqa: E402
 from model import load_checkpoint  # noqa: E402
 from preprocessing import postprocess, scores_to_original  # noqa: E402
 from sliding_window import predict_scores  # noqa: E402
-from utils import get_device, project_path, with_local_paths  # noqa: E402
+from utils import FINAL_RUN, get_device, project_path, with_local_paths  # noqa: E402
 
 MIRRORS = {"as trained": None, "left-right (X) mirrored": 2, "front-back (Y) mirrored": 1,
            "head-foot (Z) mirrored": 0}
@@ -29,7 +29,7 @@ MIRRORS = {"as trained": None, "left-right (X) mirrored": 2, "front-back (Y) mir
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--run", default="experiments/E1_plain_unet")
+    parser.add_argument("--run", default=f"experiments/{FINAL_RUN}")
     parser.add_argument("--out", default=str(ROOT / "results" / "flip_sensitivity.csv"))
     args = parser.parse_args()
     run = project_path(args.run)

@@ -1,0 +1,11 @@
+case_id,delivered_shape,axes,spacing_zyx,lung_voxels,lung_ml,hu_issues,flags,notes
+LUNG1-001,"(512, 512, 134)",XYZ,"(3.0, 0.9765625, 0.9765625)",1758875,5032.181739807129,,,metadata: dataset/hidden_test_prepared/LUNG1-001/meta.json
+LUNG1-002,"(512, 512, 111)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",1313305,3760.763110351097,,,metadata: dataset/hidden_test_prepared/LUNG1-002/meta.json
+LUNG1-003,"(512, 512, 88)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",1327270,3800.7531026499564,,,metadata: dataset/hidden_test_prepared/LUNG1-003/meta.json
+LUNG1-004,"(512, 512, 114)",XYZ,"(3.0, 0.9765625, 0.9765625)",1769447,5062.4284744262695,,,metadata: dataset/hidden_test_prepared/LUNG1-004/meta.json
+LUNG1-005,"(512, 512, 91)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",1241338,3554.6793455267516,,,metadata: dataset/hidden_test_prepared/LUNG1-005/meta.json
+LUNG1-006,"(512, 512, 114)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",2220239,6357.847512468779,,,metadata: dataset/hidden_test_prepared/LUNG1-006/meta.json
+LUNG1-007,"(512, 512, 129)",XYZ,"(3.0, 0.9765625, 0.9765625)",1293651,3701.165199279785,,,metadata: dataset/hidden_test_prepared/LUNG1-007/meta.json
+LUNG1-008,"(512, 512, 114)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",907147,2597.6943461463006,,,metadata: dataset/hidden_test_prepared/LUNG1-008/meta.json
+LUNG1-009,"(512, 512, 105)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",1292873,3702.254300995545,,,metadata: dataset/hidden_test_prepared/LUNG1-009/meta.json
+LUNG1-010,"(512, 512, 91)",XYZ,"(3.0, 0.9769999980926514, 0.9769999980926514)",1237235,3542.930048111627,,,metadata: dataset/hidden_test_prepared/LUNG1-010/meta.json

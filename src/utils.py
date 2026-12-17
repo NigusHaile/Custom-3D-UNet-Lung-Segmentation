@@ -15,6 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENTS_DIR = PROJECT_ROOT / "experiments"
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "config.yaml"
 
+# the model used for the hidden test and shown first in the demo app
+FINAL_RUN = "E4_cr3d_unet_full_data"
 PATH_KEYS = {"paths": ["experiments_dir", "results_dir"],
              "data": ["train_dir", "metadata_csv", "cache_dir"],
              "split": ["split_file"]}

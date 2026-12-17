@@ -1,0 +1,11 @@
+case_id,exists,shape_ok,dtype,binary,n_fg,ct_unchanged
+LUNG1-001,True,True,uint8,True,1758875,True
+LUNG1-002,True,True,uint8,True,1313305,True
+LUNG1-003,True,True,uint8,True,1327270,True
+LUNG1-004,True,True,uint8,True,1769447,True
+LUNG1-005,True,True,uint8,True,1241338,True
+LUNG1-006,True,True,uint8,True,2220239,True
+LUNG1-007,True,True,uint8,True,1293651,True
+LUNG1-008,True,True,uint8,True,907147,True
+LUNG1-009,True,True,uint8,True,1292873,True
+LUNG1-010,True,True,uint8,True,1237235,True

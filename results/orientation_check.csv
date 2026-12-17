@@ -35,13 +35,13 @@ set,case_id,posterior_at,posterior_score,superior_at,superior_score,left_at_indi
 "train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-010,high Y,0.184,high Z,0.332,high X,0.091
 "train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-011,high Y,0.112,high Z,0.4,high X,0.037
 "train (DICOM, LPS, as (Z,Y,X))",LCTSC-Train-S3-012,high Y,0.252,high Z,0.339,high X,0.193
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-001,low Y,-0.214,high Z,0.402,high X,0.059
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-002,low Y,-0.315,high Z,0.355,low X,-0.033
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-003,low Y,-0.122,high Z,0.278,high X,0.013
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-004,low Y,-0.229,high Z,0.383,high X,0.013
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-005,low Y,-0.052,high Z,0.347,high X,0.035
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-006,low Y,-0.175,high Z,0.272,high X,0.047
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-007,low Y,-0.212,high Z,0.349,high X,0.036
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-008,low Y,-0.156,high Z,0.34,high X,0.023
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-009,low Y,-0.212,high Z,0.377,low X,-0.011
-"hidden (release read as (Z,Y,X), no flip)",LUNG1-010,low Y,-0.161,high Z,0.382,high X,0.015
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-001,low Y,-0.225,high Z,0.326,high X,0.061
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-002,low Y,-0.315,high Z,0.337,low X,-0.033
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-003,low Y,-0.122,high Z,0.286,high X,0.013
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-004,low Y,-0.23,high Z,0.38,high X,0.017
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-005,low Y,-0.052,high Z,0.342,high X,0.036
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-006,low Y,-0.175,high Z,0.268,high X,0.049
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-007,low Y,-0.213,high Z,0.348,high X,0.035
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-008,low Y,-0.157,high Z,0.345,high X,0.025
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-009,low Y,-0.211,high Z,0.378,low X,-0.012
+"hidden (release read as (Z,Y,X), no flip)",LUNG1-010,low Y,-0.159,high Z,0.36,low X,-0.016

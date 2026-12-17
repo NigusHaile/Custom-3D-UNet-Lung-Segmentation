@@ -48,7 +48,8 @@ Patch 64 × 160 × 160 voxels = 160 × 240 × 240 mm.
 - Squeeze-excitation adds about 0.5 % parameters.
 - E1 plain U-Net → E2 + residual blocks → E3 + attention gates → E4 residual + SE + deep supervision
   (CR3D-UNet). On 9 validation patients E1-E4 lie within 0.002 Dice of each other, so none of the
-  added components helped measurably and the simplest model (E1) was submitted.
+  added components helped measurably. The final model is E4 trained on all 36 LCTSC-Train patients
+  (E4_cr3d_unet_full_data); see "Result" in the README for the comparison on the same 24 patients.
 - Deep-supervision heads at 1/2 and 1/4 resolution, loss weights 1, 0.5, 0.25; training only.
 - E1-E4 have 5.65-5.76 M parameters, so model size is not what differs between them.
 
@@ -75,6 +76,13 @@ Grid: threshold 0.3-0.7 × {none, remove components smaller than 10 % of the lar
 filling per slice}. Chosen on validation; a non-default setting needs +0.002 Dice. Frozen in
 `inference_config.json` together with the checkpoint SHA-256. The reliability diagram shows how well
 the sigmoid outputs are calibrated.
+
+## Hidden test: axis directions
+
+Neither `ct.npy` nor its NIfTI copy states the axis directions (`qform_code` = `sform_code` = 0 in all 10 files), so they
+are measured from the anatomy with landmarks that were checked on the 36 training patients. Y is reversed with respect to
+the training data: the input is flipped before the model and the mask is flipped back. Details and the effect of a wrong
+direction are in the README.
 
 ## Evaluation
 

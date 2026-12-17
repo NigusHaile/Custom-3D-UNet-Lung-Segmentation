@@ -33,7 +33,7 @@ from metrics import segmentation_metrics  # noqa: E402
 from model import load_checkpoint  # noqa: E402
 from preprocessing import PreprocessingConfig, postprocess, preprocess, scores_to_original  # noqa: E402
 from sliding_window import predict_scores  # noqa: E402
-from utils import EXPERIMENTS_DIR, PROJECT_ROOT  # noqa: E402
+from utils import EXPERIMENTS_DIR, FINAL_RUN, PROJECT_ROOT  # noqa: E402
 
 NPZ_DIR = PROJECT_ROOT / "dataset" / "lctsc_npz"
 HIDDEN_DIR = PROJECT_ROOT / "dataset" / "hidden_test_dataset"
@@ -76,13 +76,13 @@ def file_size(n_bytes):
 
 
 def validated_runs():
-    """Runs with a frozen inference config and a validation summary, best validation Dice first."""
+    """Runs with a frozen inference config and a validation summary: the final model first, then by validation Dice."""
     runs = {}
     for cfg in EXPERIMENTS_DIR.glob("*/inference_config.json"):
         summary = cfg.parent / "validation" / "summary.json"
         if summary.exists() and (cfg.parent / "best.pt").exists():
             runs[cfg.parent] = json.loads(summary.read_text())["mean_dice"]
-    return sorted(runs, key=runs.get, reverse=True), runs
+    return sorted(runs, key=lambda r: (r.name == FINAL_RUN, runs[r]), reverse=True), runs
 
 
 def make_case(case_id, ct, pixdim, axis_order, flipped=""):
@@ -218,8 +218,8 @@ runs, run_dice = validated_runs()
 if not runs:
     st.error("No validated run in experiments/. Train and run validate.py first.")
     st.stop()
-run_dir = st.sidebar.selectbox("Model (best validation Dice first)", runs,
-                               format_func=lambda p: f"{p.name} · Dice {run_dice[p]:.4f}")
+run_dir = st.sidebar.selectbox("Model", runs,
+                               format_func=lambda p: f"{p.name} · Dice {run_dice[p]:.4f}" + (" (final)" if p.name == FINAL_RUN else ""))
 device, device_info = pick_device()
 if device == "cuda":
     st.sidebar.caption(f"Running on GPU: {device_info}")
