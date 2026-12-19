@@ -1,6 +1,6 @@
 # CR3D-UNet: Channel-Recalibrated Residual 3D U-Net
 
-3D U-Net for lung segmentation (left + right lung) in thoracic CT, trained from scratch on the
+Custom 3D U-Net for lung segmentation (left + right lung) in thoracic CT, trained from scratch on the
 [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) data. Course project for *Physical Sensors and
 Systems for Biomedical Imaging*, Università di Milano-Bicocca.
 
@@ -228,13 +228,3 @@ python -m pytest -q
 - Few cases with tumours, effusions or collapsed lung in the training set.
 - Possible improvement: cross-validation over the training patients and averaging the resulting models. Averaging E1-E4
   on the 9 ablation patients changed the mean Dice by at most 0.0006.
-
-## References
-
-1. Yang J. et al. (2017). Data from Lung CT Segmentation Challenge. TCIA. doi:10.7937/K9/TCIA.2017.3R3FVZ08
-2. Çiçek Ö. et al. (2016). 3D U-Net. MICCAI.
-3. He K. et al. (2016). Deep residual learning for image recognition. CVPR.
-4. Hu J. et al. (2018). Squeeze-and-excitation networks. CVPR.
-5. Oktay O. et al. (2018). Attention U-Net. MIDL.
-6. Isensee F. et al. (2021). nnU-Net. Nature Methods 18.
-7. Taha A.A., Hanbury A. (2015). Metrics for evaluating 3D medical image segmentation. BMC Med Imaging 15:29.
