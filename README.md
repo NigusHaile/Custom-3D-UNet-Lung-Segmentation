@@ -1,4 +1,4 @@
-# CR3D-UNet: Channel-Recalibrated Residual 3D U-Net
+# Custom CR3D-UNet: Channel-Recalibrated Residual 3D U-Net
 
 Custom 3D U-Net for lung segmentation (left + right lung) in thoracic CT, trained from scratch on the
 [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) data. Course project for *Physical Sensors and
