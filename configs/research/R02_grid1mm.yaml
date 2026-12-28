@@ -1,0 +1,7 @@
+# Research run: R01 (E4 + cosine LR) on a 2.5 x 1.0 x 1.0 mm grid (was 2.5 x 1.5 x 1.5). Only change besides the patch,
+# which grows from 160 to 192 voxels in-plane so the field of view shrinks less (240 -> 192 mm).
+base: R01_cosine.yaml
+name: R02_grid1mm
+data: {cache_dir: dataset/cache_2.5x1.0x1.0}
+preprocessing: {target_spacing: [2.5, 1.0, 1.0], min_shape: [64, 192, 192]}
+train: {patch_size: [64, 192, 192]}

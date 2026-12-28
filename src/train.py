@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import yaml
 from scipy.special import expit
 from torch.utils.data import DataLoader
 
@@ -81,14 +82,35 @@ def save_history(history, path):
         writer.writerows(history)
 
 
+def parse_overrides(items):
+    """["train.lr=3e-4", "seed=43"] -> {"train": {"lr": 0.0003}, "seed": 43}; values parsed as YAML."""
+    overrides = {}
+    for item in items:
+        key, value = item.split("=", 1)
+        value = yaml.safe_load(value)
+        if isinstance(value, str):
+            try:
+                value = float(value)  # YAML 1.1 reads 3e-4 as a string
+            except ValueError:
+                pass
+        node = overrides
+        *parents, leaf = key.split(".")
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[leaf] = value
+    return overrides
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Train a 3D U-Net")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--name", help="run name (default: name in the config)")
     parser.add_argument("--max-epochs", type=int)
+    parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
+                        help="override config values, e.g. train.lr=3e-4 seed=43 (values parsed as YAML)")
     args = parser.parse_args(argv)
 
-    config = load_config(args.config)
+    config = load_config(args.config, parse_overrides(args.set))
     if args.max_epochs:
         config["train"]["epochs"] = args.max_epochs
     run_dir = Path(config["paths"]["experiments_dir"]) / (args.name or config["name"])
@@ -124,6 +146,19 @@ def main(argv=None):
     optimizer = torch.optim.Adam(model.parameters(), lr=tc["lr"], weight_decay=tc.get("weight_decay", 0.0))
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=tc["lr_factor"],
                                                            patience=tc["lr_patience"])
+    # optional per-iteration cosine decay with linear warm-up; the default (plateau) is the original setting
+    cosine = tc.get("scheduler", "plateau") == "cosine"
+    if cosine:
+        total, warmup = tc["epochs"] * tc["iters_per_epoch"], int(tc.get("warmup_iters", 0))
+        floor = float(tc.get("min_lr_ratio", 0.01))
+
+        def lr_lambda(step):
+            if step < warmup:
+                return (step + 1) / warmup
+            progress = min(1.0, (step - warmup) / max(1, total - warmup))
+            return floor + (1 - floor) * 0.5 * (1 + np.cos(np.pi * progress))
+
+        iter_scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
     best_dice, best_epoch, bad_validations = -1.0, -1, 0
@@ -146,6 +181,8 @@ def main(argv=None):
             torch.nn.utils.clip_grad_norm_(model.parameters(), tc.get("grad_clip", 12.0))
             scaler.step(optimizer)
             scaler.update()
+            if cosine:
+                iter_scheduler.step()
             main_logits = outputs[0] if isinstance(outputs, list) else outputs
             loss_sum += float(loss.detach())
             dice_sum += float(soft_dice(main_logits.detach(), masks).mean())
@@ -157,7 +194,8 @@ def main(argv=None):
             val_dice, val_loss, per_patient = evaluate(model, val_cases, loss_fn, patch_shape,
                                                        tc.get("val_overlap", 0.5), device, amp)
             row.update(val_dice=val_dice, val_loss=val_loss, val_min_dice=min(per_patient.values()))
-            scheduler.step(val_dice)
+            if not cosine:
+                scheduler.step(val_dice)
             if val_dice > best_dice + 1e-5:
                 best_dice, best_epoch, bad_validations = val_dice, epoch, 0
                 torch.save({"model": model.state_dict(), "cfg": config, "epoch": epoch, "val_dice": val_dice,
@@ -178,7 +216,9 @@ def main(argv=None):
 
     save_history(history, run_dir / "history.csv")
     plot_training_curves(history, run_dir / "training_curves.png")
-    save_json({"best_val_mean_dice@0.5": best_dice, "best_epoch": best_epoch, "parameters": n_params},
+    save_json({"best_val_mean_dice@0.5": best_dice, "best_epoch": best_epoch, "parameters": n_params,
+               "train_time_min": round(sum(r["time_s"] for r in history) / 60, 1),
+               "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if device == "cuda" else None},
               run_dir / "train_summary.json")
     log.info("best validation Dice %.4f at epoch %d", best_dice, best_epoch)
 

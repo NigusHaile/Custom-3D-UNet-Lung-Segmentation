@@ -1,0 +1,7 @@
+{
+  "best_val_mean_dice@0.5": 0.9721589581977614,
+  "best_epoch": 22,
+  "parameters": 5762995,
+  "train_time_min": 43.9,
+  "peak_gpu_gb": 7.88
+}
