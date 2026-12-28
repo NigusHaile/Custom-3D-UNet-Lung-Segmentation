@@ -1,0 +1,5 @@
+# Research run: R01 (E4 + cosine LR) + appearance augmentation for scanner/kernel robustness:
+# HU shift +-40, contrast 0.85-1.15 (p 0.3), Gaussian blur 0.5-1.5 mm (p 0.2), 2x slice thickening (p 0.15).
+base: R01_cosine.yaml
+name: R03_appearance_aug
+augmentation: {p_intensity: 0.3, shift_hu: 40, contrast: [0.85, 1.15], p_blur: 0.2, blur_mm: [0.5, 1.5], p_thick: 0.15}

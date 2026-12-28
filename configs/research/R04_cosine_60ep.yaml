@@ -1,0 +1,4 @@
+# Research run: R01 (E4 + cosine LR) trained twice as long (60 epochs). Tests whether the model underfits.
+base: R01_cosine.yaml
+name: R04_cosine_60ep
+train: {epochs: 60, early_stop_patience: 100}

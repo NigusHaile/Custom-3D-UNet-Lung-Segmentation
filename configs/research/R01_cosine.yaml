@@ -1,0 +1,4 @@
+# Research run: E4 with per-iteration cosine LR decay (1e-4 -> 1e-6, 500 warm-up iterations). Only change.
+base: ../experiments/E4_cr3d_unet.yaml
+name: R01_cosine
+train: {scheduler: cosine, warmup_iters: 500, min_lr_ratio: 0.01}

@@ -1,0 +1,4 @@
+# Research run: the E4 configuration with another seed, to measure seed-to-seed variance.
+base: ../experiments/E4_cr3d_unet.yaml
+name: R00_baseline_seed43
+seed: 43

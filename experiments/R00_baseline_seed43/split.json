@@ -1,0 +1,43 @@
+{
+  "train": [
+    "LCTSC-Train-S1-002",
+    "LCTSC-Train-S1-003",
+    "LCTSC-Train-S1-004",
+    "LCTSC-Train-S1-005",
+    "LCTSC-Train-S1-006",
+    "LCTSC-Train-S1-009",
+    "LCTSC-Train-S1-010",
+    "LCTSC-Train-S1-011",
+    "LCTSC-Train-S1-012",
+    "LCTSC-Train-S2-001",
+    "LCTSC-Train-S2-002",
+    "LCTSC-Train-S2-004",
+    "LCTSC-Train-S2-005",
+    "LCTSC-Train-S2-007",
+    "LCTSC-Train-S2-008",
+    "LCTSC-Train-S2-009",
+    "LCTSC-Train-S2-010",
+    "LCTSC-Train-S2-011",
+    "LCTSC-Train-S3-001",
+    "LCTSC-Train-S3-002",
+    "LCTSC-Train-S3-003",
+    "LCTSC-Train-S3-004",
+    "LCTSC-Train-S3-005",
+    "LCTSC-Train-S3-006",
+    "LCTSC-Train-S3-007",
+    "LCTSC-Train-S3-008",
+    "LCTSC-Train-S3-010"
+  ],
+  "val": [
+    "LCTSC-Train-S1-001",
+    "LCTSC-Train-S1-007",
+    "LCTSC-Train-S1-008",
+    "LCTSC-Train-S2-003",
+    "LCTSC-Train-S2-006",
+    "LCTSC-Train-S2-012",
+    "LCTSC-Train-S3-009",
+    "LCTSC-Train-S3-011",
+    "LCTSC-Train-S3-012"
+  ],
+  "seed": 42
+}
